@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Окупится ли ваше расширение? — калькулятор для владельца бизнеса</title>
+<style>
+  :root {
+    --navy: #1F2A44; --accent: #C9A227; --green: #2E9E6B; --red: #D64545;
+    --grey: #8A93A6; --line: #E3E6EC; --bg: #F6F7FA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', -apple-system, Arial, sans-serif; background: var(--bg); color: var(--navy); line-height: 1.55; }
+  .page { max-width: 720px; margin: 0 auto; padding: 24px 20px 60px; }
+  header { background: var(--navy); color: #fff; padding: 30px; border-radius: 14px; }
+  header h1 { font-size: 24px; }
+  header p { color: #C7CFDF; margin-top: 8px; font-size: 14px; }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin-top: 18px; }
+  .field { margin-bottom: 14px; }
+  .field label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 5px; }
+  .field .hint { font-weight: 400; color: var(--grey); }
+  .field input { width: 100%; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 10px; font-size: 15px; outline: none; }
+  .field input:focus { border-color: var(--accent); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+  details { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
+  details summary { font-size: 13.5px; font-weight: 600; cursor: pointer; color: var(--navy); }
+  .btn { display: inline-block; border: none; cursor: pointer; background: var(--navy); color: #fff; font-weight: 700; padding: 14px 26px; border-radius: 10px; font-size: 15px; width: 100%; margin-top: 6px; }
+  .btn.accent { background: var(--accent); color: var(--navy); }
+  .btn:hover { filter: brightness(1.05); }
+  .back { background: none; border: none; color: var(--grey); cursor: pointer; font-size: 13.5px; margin-bottom: 10px; }
+  .big { font-size: 40px; font-weight: 800; margin: 6px 0 2px; }
+  .sub { color: var(--grey); font-size: 13.5px; }
+  .kpirow { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 10px; margin: 16px 0; }
+  .kpi { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .kpi .l { font-size: 11.5px; color: var(--grey); text-transform: uppercase; letter-spacing: .04em; }
+  .kpi .v { font-size: 19px; font-weight: 700; margin-top: 3px; }
+  canvas { width: 100%; margin-top: 8px; }
+  .warn { border-left: 4px solid var(--red); background: #FDF1F1; padding: 12px 14px; border-radius: 0 10px 10px 0; font-size: 13.5px; margin-top: 12px; }
+  .fine { border-left: 4px solid var(--green); background: #EAF6F0; padding: 12px 14px; border-radius: 0 10px 10px 0; font-size: 13.5px; margin-top: 12px; }
+  .upsell { text-align: center; }
+  .upsell h3 { font-size: 18px; margin-bottom: 8px; }
+  .upsell p { font-size: 13.5px; color: #4A5568; margin-bottom: 14px; }
+  .samplelink { color: var(--navy); font-size: 13.5px; }
+  footer { text-align: center; color: var(--grey); font-size: 12px; margin-top: 26px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <h1>Окупится ли ваше расширение?</h1>
+  <p>Введите цифры бизнеса — за 30 секунд получите точку безубыточности, кассовый разрыв и три сценария. Без регистрации.</p>
+</header>
+
+<!-- ЭКРАН 1: ВВОД -->
+<div class="screen active" id="s1">
+  <section>
+    <div class="field">
+      <label>Выручка в месяц, ₽ <span class="hint">— сколько бизнес приносит сейчас</span></label>
+      <input type="number" id="revenue" placeholder="500 000">
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>Переменные расходы, % выручки <span class="hint">— материалы, сдельная оплата</span></label>
+        <input type="number" id="vc" placeholder="30">
+      </div>
+      <div class="field">
+        <label>Постоянные расходы в месяц, ₽ <span class="hint">— аренда, ФОТ, связи</span></label>
+        <input type="number" id="fixed" placeholder="150 000">
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>Денег на счёте сейчас, ₽ <span class="hint">— резерв</span></label>
+        <input type="number" id="cash" placeholder="300 000">
+      </div>
+      <div class="field">
+        <label>Рост выручки, % в месяц</label>
+        <input type="number" id="growth" placeholder="5">
+      </div>
+    </div>
+    <details>
+      <summary>Планирую расширение — открыть новую точку (необязательно)</summary>
+      <div class="field" style="margin-top:10px"><label>Вложения в расширение, ₽</label><input type="number" id="inv" placeholder="1 200 000"></div>
+      <div class="grid2">
+        <div class="field"><label>Выручка новой точки в месяц, ₽</label><input type="number" id="rev2" placeholder="330 000"></div>
+        <div class="field"><label>Постоянные расходы новой точки, ₽</label><input type="number" id="fixed2" placeholder="200 000"></div>
+      </div>
+    </details>
+    <button class="btn accent" onclick="calc()">Посчитать бесплатно →</button>
+    <p style="text-align:center;margin-top:10px"><a class="samplelink" href="report.html">Сначала посмотреть пример готового отчёта →</a></p>
+  </section>
+</div>
+
+<!-- ЭКРАН 2: РЕЗУЛЬТАТ -->
+<div class="screen" id="s2">
+  <button class="back" onclick="show('s1')">← Изменить данные</button>
+  <section>
+    <div class="sub">ТОЧКА БЕЗУБЫТОЧНОСТИ В МЕСЯЦ</div>
+    <div class="big" id="bep">—</div>
+    <div class="sub" id="bepSub"></div>
+    <div class="kpirow">
+      <div class="kpi"><div class="l">Прибыль в месяц (сейчас)</div><div class="v" id="profit">—</div></div>
+      <div class="kpi"><div class="l">Запас прочности</div><div class="v" id="margin">—</div></div>
+      <div class="kpi"><div class="l">Кассовый разрыв</div><div class="v" id="gap">—</div></div>
+    </div>
+    <canvas id="chart" height="220"></canvas>
+    <div id="verdict"></div>
+  </section>
+
+  <section class="upsell">
+    <h3>Хотите полный отчёт, как у больших компаний?</h3>
+    <p>Финмодель в Excel с тремя сценариями, график безубыточности, кассовый план на 12 месяцев и одностраничник с решениями. Пример показывает, что вы получите.</p>
+    <a class="btn accent" style="text-decoration:none" href="report.html">Посмотреть пример отчёта</a>
+    <a class="btn" style="text-decoration:none" href="https://t.me/Animo_est_frigida" target="_blank">Обсудить мой бизнес в Telegram — @Animo_est_frigida</a>
+  </section>
+</div>
+
+<footer>Калькулятор даёт оценку по упрощённой модели и не заменяет полноценную финмодель · © 2026</footer>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.screen').forEach(e => e.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function fmt(n) { return new Intl.NumberFormat('ru-RU').format(Math.round(n)) + ' ₽'; }
+function calc() {
+  const rev   = +document.getElementById('revenue').value || 0;
+  const vc    = (+document.getElementById('vc').value || 0) / 100;
+  const fixed = +document.getElementById('fixed').value || 0;
+  const cash  = +document.getElementById('cash').value || 0;
+  const g     = (+document.getElementById('growth').value || 0) / 100;
+  const inv   = +document.getElementById('inv').value || 0;
+  const rev2  = +document.getElementById('rev2').value || 0;
+  const fixed2= +document.getElementById('fixed2').value || 0;
+
+  const cm = 1 - vc;
+  const bep = cm > 0 ? fixed / cm : 0;
+  const profit = rev * cm - fixed;
+  const margin = rev > 0 ? (1 - bep / rev) * 100 : 0;
+
+  let bal = cash - inv, path = [], worst = 0;
+  for (let m = 1; m <= 12; m++) {
+    const r = rev * Math.pow(1 + g, m - 1) + rev2;
+    const f = fixed + fixed2;
+    bal += r * cm - f;
+    path.push(bal);
+    if (bal < worst) worst = bal;
+  }
+
+  document.getElementById('bep').textContent = fmt(bep);
+  document.getElementById('bepSub').textContent = 'при выручке ' + fmt(rev) + ' и маржинальности ' + (cm*100).toFixed(0) + '%';
+  const p = document.getElementById('profit');
+  p.textContent = fmt(profit); p.style.color = profit >= 0 ? 'var(--green)' : 'var(--red)';
+  const mg = document.getElementById('margin');
+  mg.textContent = margin.toFixed(0) + '%';
+  mg.style.color = margin >= 30 ? 'var(--green)' : margin >= 10 ? 'var(--accent)' : 'var(--red)';
+  const gp = document.getElementById('gap');
+  gp.textContent = worst < 0 ? fmt(worst) : 'нет';
+  gp.style.color = worst < 0 ? 'var(--red)' : 'var(--green)';
+
+  drawChart(path);
+
+  const v = document.getElementById('verdict');
+  let warn = '';
+  if (worst < 0) {
+    if (-worst > cash) warn = '<div class="warn"><b>Кассовый разрыв на ' + fmt(-worst) + '.</b> Резерва ' + fmt(cash) + ' не хватит: понадобится доп. финансирование, снижение расходов или перенос части вложений на поздние месяцы.</div>';
+    else warn = '<div class="fine"><b>Разрыв ' + fmt(-worst) + ' перекрывается вашим резервом (' + fmt(cash) + ').</b> Держите эту сумму нетронутой до выхода в ноль.</div>';
+  }
+  v.innerHTML = (margin < 0 ? '<div class="warn"><b>Сейчас бизнес ниже точки безубыточности.</b> Каждый месяц выручка не покрывает постоянные расходы — расширение это усилит.</div>' :
+    margin < 15 ? '<div class="warn"><b>Запас прочности всего ' + margin.toFixed(0) + '%.</b> Падение выручки на четверть уведёт в убыток — расширение на такой базе рискованно.</div>' :
+    '<div class="fine"><b>База устойчива:</b> запас прочности ' + margin.toFixed(0) + '%. Расширение обсуждать можно.</div>') + warn;
+
+  show('s2');
+}
+function drawChart(path) {
+  const c = document.getElementById('chart'), dpr = window.devicePixelRatio || 1;
+  const W = c.clientWidth, H = 220;
+  c.width = W * dpr; c.height = H * dpr;
+  const x = c.getContext('2d'); x.scale(dpr, dpr);
+  const min = Math.min(0, ...path), max = Math.max(0, ...path);
+  const pad = {l: 46, r: 8, t: 12, b: 22};
+  const X = i => pad.l + i * (W - pad.l - pad.r) / 11;
+  const Y = v => pad.t + (max - v) / (max - min || 1) * (H - pad.t - pad.b);
+  x.clearRect(0, 0, W, H);
+  x.strokeStyle = '#E3E6EC'; x.fillStyle = '#8A93A6'; x.font = '10px sans-serif'; x.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) {
+    const val = min + (max - min) * i / 4;
+    x.fillText(Math.round(val / 1000) + 'k', pad.l - 6, Y(val) + 3);
+    x.beginPath(); x.moveTo(pad.l, Y(val)); x.lineTo(W - pad.r, Y(val)); x.stroke();
+  }
+  x.strokeStyle = '#1F2A44'; x.beginPath(); x.moveTo(pad.l, Y(0)); x.lineTo(W - pad.r, Y(0)); x.stroke();
+  path.forEach((v, i) => {
+    x.fillStyle = v < 0 ? '#D64545' : '#2E9E6B';
+    x.fillRect(X(i) - 11, Math.min(Y(v), Y(0)), 22, Math.abs(Y(v) - Y(0)));
+  });
+  x.fillStyle = '#8A93A6'; x.textAlign = 'center';
+  for (let i = 0; i < 12; i += 2) x.fillText('М' + (i + 1), X(i), H - 6);
+}
+</script>
+</body>
+</html>
